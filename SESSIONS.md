@@ -196,6 +196,25 @@
 
 ---
 
+## 2026-12-12 — GGA Pass 1 complete + full-dataset classification done
+
+**Done:**
+- Pass 1 collection finished: **4,000,000 samples** from all 4 public GGA sample games, ~10 GiB tar shards, combined manifest `harvest_out/combined_manifest.jsonl` with 4,091,776 samples (main + burst leftovers).
+- `harvest/classify.py` rewritten as a streaming two-pass pipeline (no OOM on 4M rows); ran to completion on the combined manifest: `harvest_out/combined_labeled.jsonl` + `docs/class_report_final.json`.
+- Final report: **99.85% usable** (4,085,561 accepted `play` samples; 30 refused; 6,185 unknown start frames). Balanced across games (asteroid_capitalist 1,294,647 / cavebots 1,049,610 / off_line 985,503 / blarglike 762,016) and action families (pointer 2,039,589 / plan 713,684 / idle 674,975 / keyboard 663,528).
+- Updated `docs/COLLECTION_STATUS.md` and `README.md` to mark Pass 1 + classification complete.
+- Pushed `efb1b43` (streaming classifier) and `2c0ed63` + latest docs to `origin/main`.
+
+**Decided:**
+- **No fine-tuning or model building** — data only, per user instruction.
+- Dataset, tar shards, and models stay local (gitignored); only code/docs/reports on GitHub.
+- Training-format conversion (manifest → ChatML / WebDataset training shards with coordinate rescaling from viewport to 320px images) is the next technical step, but only when the user gives go-ahead.
+
+**Bugs found:** Original `classify.py` loaded 4M JSON rows into memory → OOM-killed (137). Fixed with streaming two-pass design. Server restarts killed several earlier harvest runs (5 times total); resume-safe shards meant no data loss — always restarted from existing manifest line count.
+
+**Pending:** Training-format conversion script (optional, user-gated). No model work scheduled.
+
+
 ## 2026-11-29 — Competition mission moved to `gamer_boy_himu` repo; data-first decision
 
 **Done:**
