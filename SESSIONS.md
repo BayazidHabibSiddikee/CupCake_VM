@@ -212,7 +212,7 @@
 
 **Bugs found:** Original `classify.py` loaded 4M JSON rows into memory → OOM-killed (137). Fixed with streaming two-pass design. Server restarts killed several earlier harvest runs (5 times total); resume-safe shards meant no data loss — always restarted from existing manifest line count.
 
-**Pending:** Training-format conversion script (optional, user-gated). No model work scheduled.
+**Pending:** Training-format conversion running in background (PID 21861) — `harvest/convert_training.py` converting `harvest_out/combined_labeled.jsonl` → `harvest_out/train.jsonl` + `harvest_out/val.jsonl` with coordinate rescaling and stratified 90/10 split. No model work scheduled.
 
 
 ## 2026-11-29 — Competition mission moved to `gamer_boy_himu` repo; data-first decision
