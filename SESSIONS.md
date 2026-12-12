@@ -258,3 +258,22 @@
 **Bugs found:** Original `classify.py` loaded 4M JSON rows into memory → OOM-killed (137). Fixed with streaming two-pass design. Server restarts killed several earlier harvest runs (6 times total); resume-safe shards meant no data loss — always restarted from existing manifest line count.
 
 **Pending:** Training pipeline (optional, user-gated); Pass 2 heuristic collection (optional); Kaggle submission before Feb 22/Mar 1, 2027 deadlines.
+
+---
+
+## 2026-12-12 — Repository purpose separation clarified
+
+**Done:**
+- Updated `README.md` to explicitly state: CupCake_VM is the Android + computer AI companion app with real commentary, emotions, ESP32, chat, snacks, mini-games — NOT the Kaggle competition agent.
+- Added explicit "Two separate projects" section distinguishing CupCake_VM (companion + commentary) from gamer_boy_himu (Kaggle competition agent, no commentary).
+- Pushed to `origin/main` (commit `3533c75`).
+
+**Decided:**
+- CupCake_VM = Android/computer companion app with real-time commentary as core feature
+- gamer_boy_himu = Kaggle Generalist Gaming Agent competition ONLY; commentary is NOT part of that competition
+- Models (Liltii v0.2/v0.3, Gemma4-pruned) stay in CupCake_VM; gamer_boy_himu references them but does not move or modify them
+
+**Bugs found:** None.
+
+**Pending:** None.
+
