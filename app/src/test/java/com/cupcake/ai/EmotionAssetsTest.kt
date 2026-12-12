@@ -49,49 +49,16 @@ class EmotionAssetsTest {
     @Test
     fun `stem is the shared vocabulary for app and esp`() {
         assertEquals("happy", EmotionAssets.stemForText("[happy] *bounces* hi"))
-        assertEquals("happy", EmotionAssets.espFaceForStem("happy"))
         assertEquals("/assets/cupcake/emotions/happy.png", EmotionAssets.httpPathForStem("happy"))
     }
 
     @Test
-    fun `every stem has an esp face and http path`() {
+    fun `every stem has an http path`() {
         for (stem in EmotionAssets.ALL_STEMS) {
-            assertTrue(EmotionAssets.espFaceForStem(stem).isNotBlank())
             assertTrue(EmotionAssets.httpPathForStem(stem).endsWith("/$stem.png"))
         }
     }
-
-    // -- regression tests for the emotion-sync QA pass (P1-2 / P1-4) ----------
-
-    @Test
-    fun `raw rich tags pass straight through to the ESP vocabulary`() {
-        // Used to be folded to their stem, starving firmware faces that exist.
-        assertEquals("heart_eyes", EmotionAssets.espFaceForTag("heart_eyes"))
-        assertEquals("wink", EmotionAssets.espFaceForTag("wink"))
-        assertEquals("rage", EmotionAssets.espFaceForTag("rage"))
-        assertEquals("excited", EmotionAssets.espFaceForTag("excited"))
-        assertEquals("confused", EmotionAssets.espFaceForTag("confused"))
-    }
-
-    @Test
-    fun `neutral tag reaches the ESP wire name not the asset stem`() {
-        // ESP vocabulary is "neutral" (firmware drawFace has no "normal" case);
-        // the normal<->neutral swap only applies to on-device asset stems.
-        assertEquals("neutral", EmotionAssets.espFaceForTag("neutral"))
-        assertEquals("neutral", EmotionAssets.espFaceForStem("normal"))
-    }
-
-    @Test
-    fun `rich legacy tags remap onto real firmware faces`() {
-        // stemToEspFace fallback keeps legacy dicts on valid expressions.
-        assertEquals("heart_eyes", EmotionAssets.espFaceForTag("lovely"))
-        assertEquals("wink", EmotionAssets.espFaceForTag("flirty"))
-    }
-
-    @Test
-    fun `totally unknown tags fold to a real face`() {
-        assertEquals("neutral", EmotionAssets.espFaceForTag("totally-unknown-tag"))
-        assertNull(EmotionAssets.espFaceForTag(null))
+        assertEquals("neutral", EmotionAssets.stemForText("normal"))
     }
 
     @Test
@@ -126,40 +93,4 @@ class EmotionAssetsTest {
         assertEquals("$base/normal.png", EmotionAssets.assetForStem("normal"))
     }
 
-    @Test
-    fun `esp constants cover all on-device stems`() {
-        // P1-2/P2-3 leftovers: every canonical stem must reach a named constant.
-        val faces = setOf(
-            com.cupcake.network.EspWebSocketServer.FaceExpression.NEUTRAL,
-            com.cupcake.network.EspWebSocketServer.FaceExpression.HAPPY,
-            com.cupcake.network.EspWebSocketServer.FaceExpression.SAD,
-            com.cupcake.network.EspWebSocketServer.FaceExpression.ANGRY,
-            com.cupcake.network.EspWebSocketServer.FaceExpression.RAGE,
-            com.cupcake.network.EspWebSocketServer.FaceExpression.EXCITED,
-            com.cupcake.network.EspWebSocketServer.FaceExpression.THINKING,
-            com.cupcake.network.EspWebSocketServer.FaceExpression.SLEEPY,
-            com.cupcake.network.EspWebSocketServer.FaceExpression.WINK,
-            com.cupcake.network.EspWebSocketServer.FaceExpression.HEART_EYES,
-            com.cupcake.network.EspWebSocketServer.FaceExpression.SURPRISED,
-            com.cupcake.network.EspWebSocketServer.FaceExpression.CONFUSED,
-            com.cupcake.network.EspWebSocketServer.FaceExpression.ANNOYED
-        )
-        for (stem in EmotionAssets.ALL_STEMS + listOf("normal", "neutral")) {
-            val face = EmotionAssets.espFaceForStem(
-                EmotionAssets.canonicalStem(stem).let {
-                    // mirror assetForStem canonicalization for the legacy names
-                    it
-                }
-            )
-            if (stem == "neutral") {
-                assertEquals("neutral", EmotionAssets.espFaceForStem("normal"))
-            } else {
-                assertTrue("stem=$stem face=$face", face in faces || face == "neutral")
-            }
-        }
-        assertEquals(
-            "tantrum",
-            com.cupcake.network.EspWebSocketServer.MotorAction.TANTRUM
-        )
-    }
 }

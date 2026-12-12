@@ -10,7 +10,6 @@ import com.cupcake.ai.EnergyManager
 import com.cupcake.ai.MoodStore
 import com.cupcake.game.GameManager
 import com.cupcake.game.PointsManager
-import com.cupcake.network.EspWebSocketServer
 import com.cupcake.service.ShimejiPetService
 import com.cupcake.tts.TtsManager
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +27,6 @@ class GameViewModel @Inject constructor(
     private val pointsManager: PointsManager,
     private val ttsManager: TtsManager,
     private val localSpeaker: com.cupcake.tts.LocalSpeaker,
-    private val espServer: EspWebSocketServer,
     private val adManager: AdManager,
     @ApplicationContext private val appContext: Context
 ) : ViewModel() {
@@ -66,35 +64,12 @@ class GameViewModel @Inject constructor(
                 _botComment.value = comment
             }
         }
-        // Game-ending reactions: show in the bubble, speak them, and animate the ESP32 face
+        // Game-ending reactions: show in the bubble, speak them, and emote on-device
         viewModelScope.launch {
             gameManager.gameReactions.collect { reaction ->
                 _botComment.value = reaction.text
 
-                val expression = when (reaction.mood) {
-                    GameManager.ReactionMood.ANGRY -> EspWebSocketServer.FaceExpression.RAGE
-                    GameManager.ReactionMood.SAD -> EspWebSocketServer.FaceExpression.SAD
-                    GameManager.ReactionMood.GLOATING -> EspWebSocketServer.FaceExpression.WINK
-                    GameManager.ReactionMood.HAPPY -> EspWebSocketServer.FaceExpression.HAPPY
-                    GameManager.ReactionMood.NEUTRAL -> when {
-                        reaction.humanWon -> EspWebSocketServer.FaceExpression.RAGE
-                        reaction.isDraw -> EspWebSocketServer.FaceExpression.THINKING
-                        else -> EspWebSocketServer.FaceExpression.HAPPY
-                    }
-                }
-                espServer.sendFaceExpression(expression, 3000)
-
-                val motorAction = when (reaction.mood) {
-                    GameManager.ReactionMood.ANGRY -> EspWebSocketServer.MotorAction.TANTRUM
-                    GameManager.ReactionMood.SAD -> EspWebSocketServer.MotorAction.SHAKE
-                    GameManager.ReactionMood.GLOATING -> EspWebSocketServer.MotorAction.DANCE
-                    else -> if (reaction.humanWon) EspWebSocketServer.MotorAction.TANTRUM
-                            else EspWebSocketServer.MotorAction.DANCE
-                }
-                espServer.sendMotorAction(motorAction)
-
-                // Show the same emotion on-device (avatar + floating pet) — not just on
-                // the ESP board — so games still emote when no hardware is connected.
+                // Show the same emotion on-device (avatar + floating pet).
                 val moodStem = when (reaction.mood) {
                     GameManager.ReactionMood.ANGRY -> "angry"
                     GameManager.ReactionMood.SAD -> "sad"
@@ -122,27 +97,10 @@ class GameViewModel @Inject constructor(
                 refreshEscalation()
 
                 // Single shared voice pipeline: gate once, strip once, synthesize once.
-                // (F6/F7/F8/F9) The old code ran localSpeaker.speak() AND a raw
-                // ttsManager.speakStreaming(reaction.text) — double synthesis, raw
-                // [emotion] tags + WAV header to ESP, and the ESP half bypassed
-                // the Settings "Speak to me" toggle.
                 if (!com.cupcake.tts.VoiceSettings.isEnabled(appContext)) return@collect
                 viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                     try {
                         localSpeaker.speak(speech)
-                        var headerHandled = false
-                        ttsManager.speakStreaming(speech) { audioChunk ->
-                            val clean = if (!headerHandled && audioChunk.size > 48 &&
-                                audioChunk[0] == 'R'.code.toByte() && audioChunk[1] == 'I'.code.toByte() &&
-                                audioChunk[2] == 'F'.code.toByte() && audioChunk[3] == 'F'.code.toByte()
-                            ) {
-                                headerHandled = true
-                                audioChunk.copyOfRange(44, audioChunk.size)
-                            } else {
-                                audioChunk
-                            }
-                            espServer.sendAudio(clean)
-                        }
                     } catch (e: Exception) {
                         android.util.Log.w("GameViewModel", "game voice failed: ${e.message}")
                     }

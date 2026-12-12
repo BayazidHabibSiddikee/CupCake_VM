@@ -8,7 +8,7 @@ package com.cupcake.ai
  *
  *  - the training-data generators (`training/build_dataset.py`, `augment_*.py`),
  *  - [LilTiiPromptTemplate] (`SYSTEM_INSTRUCTIONS` + `CUTE_STYLE`),
- *  - [EmotionAssets] (tag -> 2D art stem -> ESP32 face),
+ *  - [EmotionAssets] (tag -> 2D art stem),
  *  - [LilTiiEvaluator] (scoring "is the tag in the allowed set"),
  *  - [EmotionGrammar] (constrained decoding).
  *

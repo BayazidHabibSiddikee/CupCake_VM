@@ -5,9 +5,7 @@ package com.cupcake.ai
  *
  * The asset stem (e.g. `laugh`) is the shared vocabulary used by:
  *  - the in-app live face + chat bubbles (via [assetForStem]),
- *  - the floating overlay pet,
- *  - the ESP32 board, which can fetch the exact same PNG over HTTP at
- *    [httpPathForStem] and drive its own face from [espFaceForStem].
+ *  - the floating overlay pet.
  *
  * The bracket tags accepted here are a tolerant superset: the canonical set lives in
  * [EmotionTags] and is what the prompt, grammar and scorer enforce, while the extra
@@ -62,45 +60,7 @@ object EmotionAssets {
         "rage" to "angry"
     )
 
-    /** Asset stem -> ESP32 face expression (see EspWebSocketServer.FaceExpression). */
-    private val stemToEspFace = mapOf(
-        "happy" to "happy",
-        "sleepy" to "sleepy",
-        "surprised" to "surprised",
-        "sad" to "sad",
-        "angry" to "angry",
-        "thinking" to "thinking",
-        "confused" to "confused",
-        "annoyed" to "annoyed",
-        // Legacy stems (older PNGs still shipped) keep mapping to nothing new.
-        "normal" to "neutral",
-        "confident" to "neutral",
-        "eating" to "neutral",
-        "laugh" to "happy",
-        "excited" to "excited",
-        "lovely" to "heart_eyes",
-        "flirty" to "wink",
-        "shock" to "surprised",
-        "rage" to "rage"
-    )
 
-    /**
-     * ESP face for a raw tag. The phone folds every tag onto one of the 8 canonical
-     * art stems before painting the on-screen face, but the firmware's alias map
-     * (firmware/src/face.cpp drawFace) knows richer expressions — heart_eyes, wink,
-     * rage, excited — that the phone used to starve by sending the folded stem.
-     * A tag that maps 1:1 onto an ESP vocabulary name now passes through verbatim.
-     */
-    fun espFaceForTag(tag: String?): String? {
-        val lower = tag?.lowercase()?.trim() ?: return null
-        if (lower in directEspTags) return lower
-        return stemToEspFace[lower] ?: espFaceForStem(canonicalStem(lower))
-    }
-
-    private val directEspTags = setOf(
-        "happy", "sleepy", "surprised", "sad", "angry", "thinking", "confused",
-        "annoyed", "rage", "wink", "heart_eyes", "excited", "neutral"
-    )
 
     private val tagRegex = Regex("\\[([a-zA-Z_]+)\\]")
 
@@ -136,10 +96,6 @@ object EmotionAssets {
     fun assetFor(emotion: EmotionClassifier.Emotion): String = assetForStem(stemForEmotion(emotion))
 
     fun httpPathForStem(stem: String): String = "$HTTP_PREFIX/$stem.png"
-
-    fun espFaceForStem(stem: String): String = stemToEspFace[stem] ?: "neutral"
-
-    fun espFaceForText(text: String): String = espFaceForStem(stemForText(text))
 
     /** Maps any legacy tag/stem (e.g. "shock") onto the 9 canonical art stems. */
     fun canonicalStem(tagOrStem: String): String =

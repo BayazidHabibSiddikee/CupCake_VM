@@ -9,7 +9,7 @@ package com.cupcake.game
  * short. Escalation is driven by the current human win streak.
  *
  * Every line must stay playful — no insults, threats or profanity — because it also
- * passes through [ToneGuard] on the way to the bubble, the voice and the ESP32.
+ * passes through [ToneGuard] on the way to the bubble and the voice.
  */
 object BotTrashTalk {
 

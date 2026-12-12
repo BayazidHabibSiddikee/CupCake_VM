@@ -526,10 +526,7 @@ class SoundReactionService : Service() {
 
     private fun reactOnCompanion(emotion: String, quip: String) {
         val ctx = applicationContext
-        val asset = runCatching {
-            val stem = com.cupcake.ai.EmotionAssets.espFaceForStem(emotion)
-            com.cupcake.ai.EmotionAssets.assetForStem(stem)
-        }.getOrNull()
+        val asset = com.cupcake.ai.EmotionAssets.assetForStem(emotion)
         if (com.cupcake.service.ShimejiPetService.isRunning) {
             com.cupcake.service.ShimejiPetService.showSpeech(ctx, quip, asset)
         }

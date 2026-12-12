@@ -304,22 +304,10 @@ class CompanionKeyboardService : InputMethodService() {
 
         val tagText = "[${reaction.tag}]"
         val stem = EmotionAssets.stemForText(tagText)
-        val faceName = EmotionAssets.espFaceForStem(stem)
         val faceAsset = EmotionAssets.assetForStem(stem)
 
         // 1) In-app floating pet speech bubble
         ShimejiPetService.showSpeech(this, reaction.quip, faceAsset)
-        // 2) Physical ESP32 robot: OLED face + a small motor beat
-        runCatching {
-            com.cupcake.network.EspWebSocketServer.sendFaceExpression(
-                expression = faceName,
-                duration = 3000,
-                emotion = reaction.tag,
-                imagePath = EmotionAssets.httpPathForStem(stem)
-            )
-            val side = if (System.currentTimeMillis() % 2 == 0L) "left" else "right"
-            com.cupcake.network.EspWebSocketServer.sendMotorAction("look_$side")
-        }.onFailure { Log.w(TAG, "esp push failed: ${it.message}") }
         // 3) Voice-over — only on the instant triggers, keeps it snappy
         if (spoken) runCatching {
             val line = EmotionAssets.speechText(reaction.quip)

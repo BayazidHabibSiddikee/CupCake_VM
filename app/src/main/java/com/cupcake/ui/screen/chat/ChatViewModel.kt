@@ -14,7 +14,6 @@ import com.cupcake.data.model.ModelConfig
 import com.cupcake.data.model.SystemPrompt
 import com.cupcake.data.UserProfileStore
 import com.cupcake.game.GameManager
-import com.cupcake.network.EspWebSocketServer
 import com.cupcake.service.ShimejiPetService
 import com.cupcake.tts.TtsManager
 import kotlinx.coroutines.CoroutineScope
@@ -47,7 +46,6 @@ class ChatViewModel @Inject constructor(
     private val ollamaEngine: OllamaEngine,
     private val characterManager: CharacterManager,
     private val gameManager: GameManager,
-    private val espServer: EspWebSocketServer,
     private val ttsManager: TtsManager,
     private val localSpeaker: com.cupcake.tts.LocalSpeaker,
     private val energyManager: EnergyManager,
@@ -108,9 +106,6 @@ class ChatViewModel @Inject constructor(
     private val _isPro = MutableStateFlow(false)
     val isPro = _isPro.asStateFlow()
 
-    private val _connectedDevices = MutableStateFlow<List<String>>(emptyList())
-    val connectedDevices = _connectedDevices.asStateFlow()
-
     private val _modelConfig = MutableStateFlow(ModelConfig.default())
     val modelConfig = _modelConfig.asStateFlow()
 
@@ -154,15 +149,6 @@ class ChatViewModel @Inject constructor(
             ShimejiPetService.stashFace(com.cupcake.ai.EmotionAssets.assetForStem(stem))
         }
 
-        // The raw tag carries the richer firmware vocabulary (heart_eyes, wink,
-        // rage, excited) that folding to the canonical art stem would destroy.
-        espServer.sendFaceExpression(
-            expression = com.cupcake.ai.EmotionAssets.espFaceForTag(tag)
-                ?: com.cupcake.ai.EmotionAssets.espFaceForStem(stem),
-            duration = duration,
-            emotion = stem,
-            imagePath = com.cupcake.ai.EmotionAssets.httpPathForStem(stem)
-        )
     }
 
     /** Re-derives the current emotion from partially/fully generated text and pushes on change. */
@@ -177,7 +163,6 @@ class ChatViewModel @Inject constructor(
     init {
         setupObservers()
         setupGameReactions()
-        setupEspCallbacks()
         loadCurrentCharacter()
         ensureModelLoaded()
         scheduleIdleChatter()
@@ -334,30 +319,16 @@ class ChatViewModel @Inject constructor(
 
     private fun setupGameReactions() {
         // GameManager persists every reaction/comment into this character's chat
-        // session itself, so we only handle the live effects here (TTS + ESP32).
+        // session itself, so we only handle the live effects here (TTS + on-device emote).
         viewModelScope.launch {
             gameManager.gameReactions.collect { reaction ->
                 // Face follows what the companion is actually saying (same art as the phone).
                 refreshLiveEmotion(reaction.text)
 
-                // Motor action
-                val motorAction = if (reaction.humanWon) EspWebSocketServer.MotorAction.TANTRUM
-                else EspWebSocketServer.MotorAction.DANCE
-                espServer.sendMotorAction(motorAction)
-
                 // TTS
                 speakResponse(reaction.text)
             }
         }
-    }
-
-    private fun setupEspCallbacks() {
-        espServer.setOnConnectionChangeListener { sessionId, connected ->
-            viewModelScope.launch {
-                _connectedDevices.value = espServer.getConnectedDevices()
-            }
-        }
-        _connectedDevices.value = espServer.getConnectedDevices()
     }
 
     private fun loadCurrentCharacter() {
@@ -769,35 +740,6 @@ class ChatViewModel @Inject constructor(
 
         // ── Phone speaker: direct Google TTS, zero race conditions ─────────
         localSpeaker.directSpeak(speech)
-
-        // ── ESP32: firmware TTS command + raw PCM audio stream ──────────────
-        if (espServer.getConnectedDevices().isNotEmpty()) {
-            espServer.sendCommand("speak", mapOf("text" to speech))
-            viewModelScope.launch(Dispatchers.IO) {
-                try {
-                    var headerHandled = false
-                    localSpeaker.streamForEsp(speech, playLocally = false) { chunk ->
-                        // The firmware wants bare PCM — drop the RIFF/WAV header.
-                        val clean = if (!headerHandled && chunk.size > 48 &&
-                            chunk[0] == 'R'.toByte() && chunk[1] == 'I'.toByte() &&
-                            chunk[2] == 'F'.toByte() && chunk[3] == 'F'.toByte()
-                        ) {
-                            headerHandled = true
-                            chunk.copyOfRange(44, chunk.size)
-                        } else {
-                            chunk
-                        }
-                        espServer.sendAudio(clean)
-                    }
-                } catch (e: Exception) {
-                    Log.w("ChatViewModel", "ESP audio stream failed: ${e.message}")
-                }
-            }
-        }
-    }
-
-    private fun sendToEspForTts(text: String) {
-        speakAsCompanion(text)
     }
 
     private fun speakResponse(text: String) {
@@ -884,22 +826,8 @@ class ChatViewModel @Inject constructor(
         }
     }
 
-    // ESP32 controls
-    fun sendFaceExpression(expression: String) {
-        espServer.sendFaceExpression(expression)
-    }
-
-    fun sendMotorAction(action: String) {
-        espServer.sendMotorAction(action)
-    }
-
-    fun refreshDevices() {
-        _connectedDevices.value = espServer.getConnectedDevices()
-    }
-
     override fun onCleared() {
         idleChatterJob?.cancel()
-        espServer.setOnConnectionChangeListener(null)
         super.onCleared()
     }
 }

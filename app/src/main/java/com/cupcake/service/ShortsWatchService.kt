@@ -168,12 +168,11 @@ class ShortsWatchService : AccessibilityService() {
 
         PersonaEngine.triggerReaction(emotion, quip)
         if (ShimejiPetService.isRunning) {
-            val stem = EmotionAssets.espFaceForStem(emotion)
             ShimejiPetService.setAnger(
                 applicationContext,
                 moodLevel,
                 quip,
-                EmotionAssets.assetForStem(stem)
+                EmotionAssets.assetForStem(emotion)
             )
         }
     }

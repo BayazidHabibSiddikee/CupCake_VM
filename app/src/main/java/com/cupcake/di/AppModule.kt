@@ -15,7 +15,6 @@ import com.cupcake.game.GameManager
 import com.cupcake.game.GameLLMRouter
 import com.cupcake.game.PointsManager
 import com.cupcake.ui.screen.points.PointsViewModel
-import com.cupcake.network.EspWebSocketServer
 import com.cupcake.tts.TtsManager
 import com.google.common.util.concurrent.ListeningExecutorService
 import com.google.common.util.concurrent.MoreExecutors
@@ -102,12 +101,6 @@ object AppModule {
         @dagger.hilt.android.qualifiers.ApplicationContext context: Context,
         tts: TtsManager
     ): com.cupcake.tts.LocalSpeaker = com.cupcake.tts.LocalSpeaker(context, tts)
-
-    @Provides
-    @Singleton
-    fun provideEspWebSocketServer(): EspWebSocketServer {
-        return EspWebSocketServer
-    }
 
     @Provides
     @Singleton

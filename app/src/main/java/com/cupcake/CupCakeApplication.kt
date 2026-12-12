@@ -34,9 +34,6 @@ class CupCakeApplication : Application(), ImageLoaderFactory {
         // Initialize Native Llama Engine
         com.cupcake.ai.LlamaEngine.initialize(this)
 
-        // Device-auth store (pairing tokens for the ESP32)
-        com.cupcake.ble.DeviceAuthStore.initialize(this)
-
         // Warm the active on-device model in the background for instant first replies
         com.cupcake.ai.ModelPreloader.preload(this)
 
@@ -46,21 +43,6 @@ class CupCakeApplication : Application(), ImageLoaderFactory {
             AppDatabase::class.java,
             "cupcake.db"
         ).build()
-
-        // Start WebSocket server for ESP32
-        com.cupcake.network.EspWebSocketServer.attach(this)
-        com.cupcake.network.EspWebSocketServer.start(
-            port = 8080,
-            onMessage = { msg ->
-                // Handle incoming ESP32 messages
-                android.util.Log.d("EspServer", "Received: ${msg.type} - ${msg.payload}")
-            },
-            onConnectionChange = { sessionId, connected ->
-                android.util.Log.i("EspServer", "ESP32 $sessionId ${if (connected) "connected" else "disconnected"}")
-            }
-        )
-        // Advertise this phone's address over UDP so the ESP32 can find the server
-        com.cupcake.network.PhoneBeacon.start(this)
 
         // Initialize proactive companion outreach
         com.cupcake.ai.ProactiveEngagementManager.initialize(this)

@@ -23,9 +23,6 @@
 - [ ] **[COMMENT-01]** Game event → commentary prompt pipeline. Format: `[mode: X] [ctx: game] [app: PUBG] [event: Y] [detail: Z]`. Cap n_ctx=512, max_tokens=35, n_threads=2–4.
 - [ ] **[COMMENT-02]** Commentary cooldown — enforce 8–15s between unsolicited comments. Tap on floating bubble overrides cooldown.
 - [ ] **[MODE-01]** Multimode system prompt switching — `LlamaEngine` accepts `CompanionMode` enum (`CUTE, SARCASTIC, MOODY, FLIRTY`). System prompt uses `[mode: X]` tag. User can set preferred mode in Settings.
-- [ ] **[BLE-01]** Implement `BleGattClient.kt` with `BluetoothGatt` + `BluetoothGattCallback` — scan, connect, discover NUS services, MTU negotiation (517 bytes), notify subscription.
-- [ ] **[BLE-02]** `SensorReading` Room entity + DAO + migration v1→v2. Fields: `id, deviceId, timestamp, accelX, accelY, accelZ, gyroX, gyroY, gyroZ, battery`.
-- [ ] **[BLE-03]** `SensorRepository` exposing `Flow<SensorReading>`. Parse binary protocol via `ProtocolDecoder.kt` (Kotlin port of `protocol.cpp`).
 - [ ] **[HILT-01]** Re-enable Hilt KAPT in `app/build.gradle.kts` (lines 255, 259). Fix any annotation processor conflicts. Run `./gradlew assembleDebug` to confirm clean build.
 - [ ] **[OLLAMA-01]** Convert `OllamaEngine` callback → `Flow<String>` with typed error hierarchy (`NetworkError`, `ModelNotFoundError`, `TokenLimitError`).
 - [ ] **[OLLAMA-02]** Model selection bottom sheet in ChatScreen — fetch available models, let user pick per-conversation.
@@ -52,9 +49,6 @@
 - [ ] **[VISION-01]** Upgrade base model to Qwen3.5-0.8B + mmproj. Load via llama-mtmd path. Remove ML Kit OCR pipeline — model reads screen directly. Runtime: `--temp 0.7 --top-p 0.8 --top-k 20 --presence-penalty 1.5 --chat-template-kwargs '{"enable_thinking":false}'`.
 - [ ] **[VISION-02]** Downscale MediaProjection frames to ~360px height before passing to mmproj. Crop to HUD region (not full background).
 - [ ] **[PUBG-01]** PUBG_Ally standalone app — overlay-only commentator without full CupCake companion. Lighter footprint.
-- [ ] **[GESTURE-01]** ESP32: Implement gesture detection (tap, shake, rotate) in `sensorTask`. Emit `MSG_TYPE_EVENT` with gesture type. Android: handle in `ProtocolDecoder`.
-- [ ] **[ESP-MTU]** Add MTU negotiation to `ble.cpp` — `conn->requestMtu(517)` during connection setup.
-- [ ] **[CHART-01]** Real-time sensor chart (Compose Canvas) consuming `SensorRepository`. Live accel/gyro visualization in DeviceScreen.
 - [ ] **[CI-01]** GitHub Actions — `./gradlew lint test assembleDebug` on every PR.
 - [ ] **[ONBOARD-01]** Onboarding flow: device pairing → Ollama setup → model download guide.
 - [ ] **[EXPORT-01]** Q4_K_M export alongside Q4_0 for liltii-v0.3. Q4_K_M has sharper Banglish fluency at same RAM footprint.
@@ -67,8 +61,6 @@
 - [x] 15 mini-games with ML Q-learning bots (adaptive difficulty, jealousy/anger) (Nov 2026)
 - [x] Points/XP system with achievements (Nov 2026)
 - [x] Character system (Marin + custom + SillyTavern card import/export) (Nov 2026)
-- [x] ESP32-S3 WebSocket bridge (face/motor/audio frames) (Nov 2026)
-- [x] BLE NUS server on ESP32 + BleGattClient scaffold on Android (Nov 2026)
 - [x] Floating pet overlay — `ShimejiPetService` (Nov 2026)
 - [x] Remote provider support (Ollama, OpenAI-compatible) (Nov 2026)
 - [x] Energy system + freemium shell (Nov 2026)
