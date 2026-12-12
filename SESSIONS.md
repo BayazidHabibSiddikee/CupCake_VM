@@ -238,3 +238,23 @@
 
 
 
+
+---
+
+## 2026-12-12 — GGA Pass 1 complete + full documentation in `gamer_boy_himu`
+
+**Done:**
+- Pass 1 collection finished: **4,000,000 samples** from all 4 public GGA sample games, ~10 GiB tar shards, combined manifest `harvest_out/combined_manifest.jsonl` with 4,091,776 samples (main + burst leftovers).
+- `harvest/classify.py` rewritten as streaming two-pass pipeline (no OOM on 4M rows); ran to completion: `harvest_out/combined_labeled.jsonl` + `docs/class_report_final.json`. Final report: **99.85% usable** (4,085,561 accepted `play` samples; 30 refused; 6,185 unknown).
+- `harvest/convert_training.py` produced `harvest_out/train.jsonl` (3,677,007) + `harvest_out/val.jsonl` (408,554), coords rescaled to 320px, stratified 90/10 split per game.
+- **`docs/details.md` written** — comprehensive project details covering competition research, asset audit, data pipeline design, per-phase results, repository contents, key decisions, and next steps.
+- All pushed to `https://github.com/BayazidHabibSiddikee/gamer_boy_himu` (commit `876b565`).
+
+**Decided:**
+- **No fine-tuning or model building** — data only, per user instruction.
+- Dataset, tar shards, and models stay local (gitignored); only code/docs/reports on GitHub.
+- Training data ready for LoRA fine-tune on Qwen3.5-0.8B + mmproj or Gemma4-pruned A/B test when user gives go-ahead.
+
+**Bugs found:** Original `classify.py` loaded 4M JSON rows into memory → OOM-killed (137). Fixed with streaming two-pass design. Server restarts killed several earlier harvest runs (6 times total); resume-safe shards meant no data loss — always restarted from existing manifest line count.
+
+**Pending:** Training pipeline (optional, user-gated); Pass 2 heuristic collection (optional); Kaggle submission before Feb 22/Mar 1, 2027 deadlines.
