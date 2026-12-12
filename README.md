@@ -1,9 +1,12 @@
 # CupCake
 
-An Android **AI companion** app: a cute, clingy, competitive gyaru (Marin Kitagawa / "LilTii")
-that runs a small language model **on-device**, talks out loud, emotes on a physical ESP32
-gadget, chats with you, plays 15 mini-games against you, and nags you for snacks — which cost
-points you earn by winning.
+**Repository purpose: Android + computer AI companion app with real-time game commentary.**
+
+This is NOT the Kaggle competition agent. It does not submit to Kaggle, does not play 32 unseen browser games for a leaderboard, and is not a benchmark entrant. It is a companion app that runs on Android (and can run on desktop/computer) — a cute, clingy, competitive gyaru (Marin Kitagawa / "LilTii") that runs a small language model **on-device**, talks out loud, emotes on a physical ESP32 gadget, chats with you, plays 15 mini-games against you, and nags you for snacks — which cost points you earn by winning.
+
+**Two separate projects:**
+- **`CupCake_VM`** → Android + computer AI companion app with real commentary, emotions, ESP32, chat, snacks, mini-games. Commentary is the core feature.
+- **`gamer_boy_himu`** → Kaggle "Generalist Gaming Agent" competition agent ONLY; plays 32 unseen browser games via screen reading; commentary is NOT part of that competition.
 
 - **No cloud required.** The companion runs on a bundled GGUF (~271 MiB, Qwen2.5-0.5B fine-tune) through llama.cpp via JNI. Remote OpenAI / Ollama / vLLM providers are optional.
 - **Voice + face.** Android `TextToSpeech` streams PCM to the board; emotion tags in every reply drive the on-screen art, the floating pet overlay, and the ESP32's own face/motor moves.
